@@ -1,0 +1,424 @@
+@import url('https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap');
+
+/* ==========================================================================
+   SDNB Vaishnav College for Women: Campus Operations
+   Theme: ink teal + chartreuse
+   ========================================================================== */
+:root {
+  --brand-900: #0a2321;
+  --brand-700: #134441;
+  --brand-600: #1c5e5a;
+  --brand-100: #ddeceb;
+  --brand-50:  #f1f7f6;
+  --accent-500: #a8c820;
+  --accent-200: #e1ee9e;
+  --accent-50:  #f7fae3;
+
+  --bg-main: #f4f6f5;
+  --bg-card: #ffffff;
+  --text-primary: #121f1e;
+  --text-muted: #566866;
+  --border-color: #dfe6e5;
+  --border-strong: #c6d1d0;
+
+  --success-bg: #e3f4ea; --success-fg: #176b3a;
+  --warning-bg: #fdf1d0; --warning-fg: #8a5a00;
+  --danger-bg:  #fde7e7; --danger-fg:  #b42318;
+  --info-bg:    #e3eefb; --info-fg:    #1d5aa6;
+
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 1px 3px rgba(10, 35, 33, 0.08), 0 1px 2px rgba(10, 35, 33, 0.05);
+  --shadow-lg: 0 12px 28px -10px rgba(10, 35, 33, 0.35);
+  --ring: 0 0 0 3px rgba(168, 200, 32, 0.5);
+
+  --font-ui: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Source Serif 4', Georgia, serif;
+
+  /* kept so older code using these names still works */
+  --primary-color: var(--brand-700);
+  --primary-hover: var(--brand-600);
+  --secondary-color: var(--accent-500);
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-ui);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  background: var(--bg-main);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  color: var(--brand-700);
+  line-height: 1.25;
+}
+
+:focus-visible { outline: none; box-shadow: var(--ring); }
+
+/* ==========================================================================
+   App shell
+   ========================================================================== */
+.app-container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 28px 28px 56px;
+}
+
+/* Header */
+.app-header {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 26px 34px;
+  margin-bottom: 24px;
+  color: #fff;
+  background: linear-gradient(120deg, var(--brand-900), var(--brand-700));
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.app-header::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 4px;
+  background: var(--accent-500);
+}
+
+.app-title h1 {
+  color: #fff;
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.app-title p {
+  margin-top: 4px;
+  color: #cfe3e1;
+  font-size: 0.875rem;
+}
+
+.role-switcher-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 8px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.role-switcher-box label {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #e3f0ee;
+  white-space: nowrap;
+}
+
+.role-switcher-box select {
+  width: auto;
+  min-width: 170px;
+  padding: 7px 32px 7px 14px;
+  border: none;
+  border-radius: 999px;
+  background-color: #fff;
+  color: var(--brand-700);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+/* Tabs: underline style */
+.tab-navigation {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 24px;
+  padding: 0 8px;
+  overflow-x: auto;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.tab-btn {
+  position: relative;
+  padding: 15px 18px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.tab-btn:hover { color: var(--brand-700); background: transparent; }
+
+.tab-btn.active { color: var(--brand-700); background: transparent; }
+
+.tab-btn.active::after {
+  content: '';
+  position: absolute;
+  left: 12px; right: 12px; bottom: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--accent-500);
+}
+
+/* Module heading */
+section > h2 {
+  margin-bottom: 18px;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Cards
+   ========================================================================== */
+fieldset {
+  min-width: 0;
+  margin-bottom: 24px;
+  padding: 24px 28px 28px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-top: 3px solid var(--accent-500);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-color);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--brand-700);
+}
+
+legend + * { clear: both; }
+
+/* ==========================================================================
+   Forms
+   ========================================================================== */
+form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 18px 20px;
+}
+
+form > div { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+
+label { font-size: 0.8125rem; font-weight: 600; }
+
+input[type="text"],
+input[type="date"],
+input[type="time"],
+input[type="number"],
+input[type="file"],
+select,
+textarea {
+  width: 100%;
+  padding: 10px 13px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.9rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23566866' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 13px center;
+  cursor: pointer;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--brand-700);
+  box-shadow: 0 0 0 3px rgba(19, 68, 65, 0.15);
+}
+
+textarea { min-height: 90px; resize: vertical; }
+
+input[type="file"] {
+  padding: 8px;
+  background: var(--brand-50);
+  border-style: dashed;
+  color: var(--text-muted);
+}
+
+input[type="file"]::file-selector-button {
+  margin-right: 12px;
+  padding: 6px 12px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--brand-100);
+  color: var(--brand-700);
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+input[type="checkbox"], input[type="radio"] { accent-color: var(--brand-700); }
+
+/* Facility checkboxes as chips */
+.facilities-group { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; }
+
+.facilities-group label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: #fff;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.facilities-group label:hover { background: var(--brand-50); }
+
+.facilities-group label:has(input:checked) {
+  background: var(--brand-100);
+  border-color: var(--brand-700);
+  color: var(--brand-700);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Buttons (:where keeps base specificity at 0 so classes like .tab-btn win)
+   ========================================================================== */
+:where(button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--brand-700);
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+:where(button):hover { background: var(--brand-600); }
+:where(button):disabled { opacity: 0.5; cursor: not-allowed; }
+
+:where(button[type="submit"]) {
+  grid-column: 1 / -1;
+  justify-self: start;
+  padding: 11px 26px;
+}
+
+/* Secondary buttons */
+:where(button[type="button"]) {
+  background: #fff;
+  border-color: var(--border-strong);
+  color: var(--brand-700);
+}
+
+:where(button[type="button"]):hover { background: var(--brand-50); border-color: var(--brand-700); }
+
+/* Compact buttons inside table cells */
+td button { padding: 6px 12px; font-size: 0.78rem; }
+td button + button { margin-left: 6px; }
+
+/* ==========================================================================
+   Tables
+   ========================================================================== */
+.table-responsive {
+  width: 100%;
+  margin-top: 16px;
+  overflow-x: auto;
+  background: #fff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+}
+
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.875rem; }
+
+thead th {
+  padding: 13px 16px;
+  background: var(--brand-50);
+  border-bottom: 2px solid var(--accent-200);
+  color: var(--brand-700);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+td { padding: 13px 16px; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--accent-50); }
+
+/* ==========================================================================
+   Status badges
+   ========================================================================== */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.badge::before {
+  content: '';
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.badge-success { background: var(--success-bg); color: var(--success-fg); }
+.badge-warning { background: var(--warning-bg); color: var(--warning-fg); }
+.badge-danger  { background: var(--danger-bg);  color: var(--danger-fg); }
+.badge-info    { background: var(--info-bg);    color: var(--info-fg); }
+
+/* ==========================================================================
+   Responsive & motion
+   ========================================================================== */
+@media (max-width: 700px) {
+  .app-container { padding: 14px 14px 40px; }
+  .app-header { padding: 20px 20px 24px; }
+  .app-title h1 { font-size: 1.4rem; }
+  .role-switcher-box { width: 100%; border-radius: var(--radius); }
+  .role-switcher-box select { flex: 1; min-width: 0; }
+  fieldset { padding: 18px 16px 22px; }
+  form { grid-template-columns: 1fr; }
+  button[type="submit"] { width: 100%; justify-self: stretch; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
