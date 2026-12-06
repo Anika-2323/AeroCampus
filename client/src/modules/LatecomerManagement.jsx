@@ -1,8 +1,9 @@
 import { DEPARTMENTS } from '../constants/campusData';
 import React, { useState, useEffect } from 'react';
 import { useRole } from '../context/RoleContext';
+import { API_BASE_URL } from '../constants/api';
 
-const API_BASE = 'http://localhost:5000/api/latecomer';
+const API_BASE = `${API_BASE_URL}/api/latecomer`;
 
 export default function LatecomerManagement() {
   const { currentRole } = useRole();
@@ -65,7 +66,7 @@ export default function LatecomerManagement() {
         setForm({
           studentId: '',
           studentName: '',
-          department: 'CSE',
+          department: DEPARTMENTS[0],
           date: new Date().toISOString().split('T')[0],
           time: new Date().toTimeString().slice(0, 5),
           reason: '',
@@ -99,7 +100,7 @@ export default function LatecomerManagement() {
       <p>Active Role: <strong>{currentRole}</strong></p>
 
       {/* Security and Admins can log arrivals */}
-        {(currentRole === 'Security Personnel' || currentRole === 'Campus Administrator') && (
+      {(currentRole === 'Security Personnel' || currentRole === 'Campus Administrator') && (
         <fieldset>
           <legend>Record Student Late Arrival</legend>
           <form onSubmit={handleSubmit}>
