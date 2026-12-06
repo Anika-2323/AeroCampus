@@ -2,8 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useRole } from '../context/RoleContext';
 import { DEPARTMENTS, SDNB_GEOFENCE } from '../constants/campusData';
+import { API_BASE_URL } from '../constants/api';
 
-const API_BASE = 'http://localhost:5000/api/gatepass';
+const API_BASE = `${API_BASE_URL}/api/gatepass`;
 
 // Haversine formula to verify geo-fencing distance
 function calculateDistance(lat1, lon1, lat2, lon2) {

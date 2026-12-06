@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useRole } from '../context/RoleContext';
 import { CAMPUS_BLOCKS, COMPLAINT_CATEGORIES } from '../constants/campusData';
+import { API_BASE_URL } from '../constants/api';
 
-const API_BASE = 'http://localhost:5000/api/complaint';
+const API_BASE = `${API_BASE_URL}/api/complaint`;
 
 export default function ComplaintManagement() {
   const { currentRole } = useRole();

@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useRole } from '../context/RoleContext';
 import { VENUES, DEPARTMENTS } from '../constants/campusData';
+import { API_BASE_URL } from '../constants/api';
 
-const API_BASE = 'http://localhost:5000/api/event';
+const API_BASE = `${API_BASE_URL}/api/event`;
 
 export default function EventManagement() {
   const { currentRole } = useRole();

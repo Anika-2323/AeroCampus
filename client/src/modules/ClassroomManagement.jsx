@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useRole } from '../context/RoleContext';
 import { CAMPUS_BLOCKS } from '../constants/campusData';
+import { API_BASE_URL } from '../constants/api';
 
-const API_BASE = 'http://localhost:5000/api/classroom';
+const API_BASE = `${API_BASE_URL}/api/classroom`;
 
 const AVAILABLE_FACILITIES = ['Smart Board', 'Projector', 'Wi-Fi', 'Audio System', 'AC', 'Lab Computers'];
 

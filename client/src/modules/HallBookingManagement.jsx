@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useRole } from '../context/RoleContext';
 import { VENUES, DEPARTMENTS } from '../constants/campusData';
+import { API_BASE_URL } from '../constants/api';
 
-const API_BASE = 'http://localhost:5000/api/hallbooking';
+const API_BASE = `${API_BASE_URL}/api/hallbooking`;
+
 const FACILITIES_LIST = ['Projector', 'Audio / Mic System', 'Air Conditioning', 'Stage Lighting', 'Podium'];
 
 export default function HallBookingManagement() {
