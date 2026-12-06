@@ -1,3 +1,4 @@
+import AlertBanner from '../components/AlertBanner';
 import { DEPARTMENTS } from '../constants/campusData';
 import React, { useState, useEffect } from 'react';
 import { useRole } from '../context/RoleContext';
@@ -22,6 +23,13 @@ export default function LatecomerManagement() {
   const [offenders, setOffenders] = useState([]);
   const [filterDept, setFilterDept] = useState('ALL');
   const [filterDate, setFilterDate] = useState('');
+
+  const [toast, setToast] = useState(null);
+
+  const showToast = (message, type = 'success') => {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 3500); // Fades automatically after 3.5s
+  };
 
   const fetchReports = async () => {
     try {
@@ -63,6 +71,7 @@ export default function LatecomerManagement() {
         body: JSON.stringify(form)
       });
       if (res.ok) {
+        showToast('✓ Student late arrival logged successfully!', 'success');
         setForm({
           studentId: '',
           studentName: '',
@@ -74,9 +83,13 @@ export default function LatecomerManagement() {
         });
         fetchReports();
         fetchOffenders();
+      } else {
+        const errData = await res.json();
+        showToast(errData.error || 'Failed to record arrival', 'error');
       }
     } catch (err) {
       console.error('Error logging arrival:', err);
+      showToast('Server connection error. Check backend.', 'error');
     }
   };
 
@@ -88,9 +101,13 @@ export default function LatecomerManagement() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ idCardStatus: nextStatus })
       });
-      if (res.ok) fetchReports();
+      if (res.ok) {
+        showToast(`ID card marked as ${nextStatus}!`, 'success');
+        fetchReports();
+      }
     } catch (err) {
       console.error('Error updating ID status:', err);
+      showToast('Failed to update ID status', 'error');
     }
   };
 
@@ -98,7 +115,13 @@ export default function LatecomerManagement() {
     <section>
       <h2>Module 1: Latecomer Management</h2>
       <p>Active Role: <strong>{currentRole}</strong></p>
-
+      {toast && (
+        <AlertBanner
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
       {/* Security and Admins can log arrivals */}
       {(currentRole === 'Security Personnel' || currentRole === 'Campus Administrator') && (
         <fieldset>

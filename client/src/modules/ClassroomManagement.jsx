@@ -1,3 +1,4 @@
+import AlertBanner from '../components/AlertBanner';
 import React, { useState, useEffect } from 'react';
 import { useRole } from '../context/RoleContext';
 import { CAMPUS_BLOCKS } from '../constants/campusData';
@@ -13,7 +14,12 @@ export default function ClassroomManagement() {
   const [rooms, setRooms] = useState([]);
   const [filterStatus, setFilterStatus] = useState('ALL');
   const [filterBlock, setFilterBlock] = useState('ALL');
+  const [toast, setToast] = useState(null);
 
+  const showToast = (message, type = 'success') => {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 3500);
+  };
   const [form, setForm] = useState({
     roomNumber: '',
     type: 'Classroom',
@@ -63,6 +69,7 @@ export default function ClassroomManagement() {
         body: JSON.stringify(form)
       });
       if (res.ok) {
+        showToast('✓ Room / Laboratory registered successfully!', 'success');
         setForm({
           roomNumber: '',
           type: 'Classroom',
@@ -73,9 +80,13 @@ export default function ClassroomManagement() {
           status: 'Available'
         });
         fetchRooms();
+      } else {
+        const errData = await res.json();
+        showToast(errData.error || 'Failed to register room', 'error');
       }
     } catch (err) {
       console.error('Error creating room:', err);
+      showToast('Server connection error. Check backend.', 'error');
     }
   };
 
@@ -86,9 +97,15 @@ export default function ClassroomManagement() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus })
       });
-      if (res.ok) fetchRooms();
+      if (res.ok) {
+        showToast(`Room status updated to ${newStatus}!`, 'success');
+        fetchRooms();
+      } else {
+        showToast('Failed to update room status', 'error');
+      }
     } catch (err) {
       console.error('Error updating status:', err);
+      showToast('Server connection error', 'error');
     }
   };
 
@@ -97,7 +114,13 @@ const canManageRooms = ['Campus Administrator', 'HOD'].includes(currentRole);
   return (
     <section>
       <h2>Module 2: Classroom & Lab Information Management</h2>
-
+      {toast && (
+        <AlertBanner
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
       {canManageRooms && (
         <fieldset>
           <legend>Register Classroom / Laboratory</legend>
