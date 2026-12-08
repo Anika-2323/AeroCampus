@@ -1,25 +1,29 @@
 import React, { useState, useEffect } from 'react';
 import './index.css';
-import { RoleProvider, useRole, ROLES } from './context/RoleContext';
+import { RoleProvider, useRole } from './context/RoleContext';
 import LatecomerManagement from './modules/LatecomerManagement';
 import ClassroomManagement from './modules/ClassroomManagement';
 import HallBookingManagement from './modules/HallBookingManagement';
 import GatePassManagement from './modules/GatePassManagement';
 import EventManagement from './modules/EventManagement';
 import ComplaintManagement from './modules/ComplaintManagement';
+import LoginModal from './components/LoginModal';
+import MemberOnboarding from './modules/MemberOnboarding';
 
 // Strict Role-Based Module Permissions
 const ROLE_PERMISSIONS = {
-  'Student': ['gatepass', 'event', 'complaint'],
+  'Super Admin': ['onboarding', 'latecomer', 'classroom', 'hallbooking', 'gatepass', 'event', 'complaint'],
+  'Campus Administrator': ['onboarding', 'latecomer', 'classroom', 'hallbooking', 'gatepass', 'event', 'complaint'],
+  'HOD': ['onboarding', 'latecomer', 'classroom', 'hallbooking', 'gatepass', 'event', 'complaint'],
+  'Faculty / Staff': ['onboarding', 'classroom', 'hallbooking', 'gatepass', 'event', 'complaint'],
+  'Event Coordinator': ['classroom', 'hallbooking', 'event'],
   'Security Personnel': ['latecomer', 'gatepass'],
   'Maintenance Staff': ['classroom', 'complaint'],
-  'Event Coordinator': ['classroom', 'hallbooking', 'event'],
-  'Faculty / Staff': ['classroom', 'hallbooking', 'gatepass', 'event', 'complaint'],
-  'HOD': ['latecomer', 'classroom', 'hallbooking', 'gatepass', 'event', 'complaint'],
-  'Campus Administrator': ['latecomer', 'classroom', 'hallbooking', 'gatepass', 'event', 'complaint']
+  'Student': ['gatepass', 'event', 'complaint']
 };
 
 const MODULE_REGISTRY = [
+  { id: 'onboarding', label: 'Onboard Members', component: MemberOnboarding },
   { id: 'latecomer', label: 'Latecomers', component: LatecomerManagement },
   { id: 'classroom', label: 'Classrooms & Labs', component: ClassroomManagement },
   { id: 'hallbooking', label: 'Hall Booking', component: HallBookingManagement },
@@ -29,16 +33,16 @@ const MODULE_REGISTRY = [
 ];
 
 function AppContent() {
-  const { currentRole, setCurrentRole } = useRole();
+  const { currentRole } = useRole();
 
-  // Determine allowed modules for the selected role
+  // Determine allowed modules for the active role
   const allowedKeys = ROLE_PERMISSIONS[currentRole] || [];
   const visibleTabs = MODULE_REGISTRY.filter((mod) => allowedKeys.includes(mod.id));
 
   // Initialize activeTab with the role's first allowed module
   const [activeTab, setActiveTab] = useState(visibleTabs[0]?.id || 'gatepass');
 
-  // Auto-switch to the first permitted tab if the current active tab is unauthorized for the newly selected role
+  // Auto-switch to first permitted tab when role changes
   useEffect(() => {
     if (!allowedKeys.includes(activeTab)) {
       if (visibleTabs.length > 0) {
@@ -52,23 +56,14 @@ function AppContent() {
 
   return (
     <div className="app-container">
-      {/* Institutional Header with Dynamic Role Selector */}
+      {/* Institutional Header with Secure Authentication Modal */}
       <header className="app-header">
         <div className="app-title">
           <h1>AeroCampus</h1>
           <p>Single Campus Operations Management System · SDNB Vaishnav College</p>
         </div>
-        <div className="role-switcher-box">
-          <label htmlFor="role-select">Active Role:</label>
-          <select
-            id="role-select"
-            value={currentRole}
-            onChange={(e) => setCurrentRole(e.target.value)}
-          >
-            {ROLES.map((role) => (
-              <option key={role} value={role}>{role}</option>
-            ))}
-          </select>
+        <div className="auth-header-action">
+          <LoginModal />
         </div>
       </header>
 
