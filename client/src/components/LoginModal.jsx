@@ -116,7 +116,7 @@ export default function LoginModal() {
 
             {/* Quick 1-Click Role Switchers for the 2-Minute Demo */}
             <div style={{ background: '#f5f7fa', padding: '10px', borderRadius: '6px', marginBottom: '14px' }}>
-              <strong style={{ fontSize: '12px', display: 'block', marginBottom: '6px' }}>
+              <strong style={{ fontSize: '12px', display: 'block', marginBottom: '6px', color: '#1E355F' }}>
                 Quick Demo Switcher (Instant Sign In):
               </strong>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '6px' }}>

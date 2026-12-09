@@ -9,6 +9,7 @@ import EventManagement from './modules/EventManagement';
 import ComplaintManagement from './modules/ComplaintManagement';
 import LoginModal from './components/LoginModal';
 import MemberOnboarding from './modules/MemberOnboarding';
+import NotificationBell from './components/NotificationBell';
 
 // Strict Role-Based Module Permissions
 const ROLE_PERMISSIONS = {
@@ -62,9 +63,10 @@ function AppContent() {
           <h1>AeroCampus</h1>
           <p>Single Campus Operations Management System · SDNB Vaishnav College</p>
         </div>
-        <div className="auth-header-action">
-          <LoginModal />
-        </div>
+        <div className="auth-header-action" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+       <NotificationBell onNavigate={(tabId) => setActiveTab(tabId)} />
+       <LoginModal />
+     </div>
       </header>
 
       {/* Role-Filtered Navigation */}

@@ -90,7 +90,7 @@ h1, h2, h3 {
     linear-gradient(125deg, var(--brand-900) 0%, var(--brand-700) 100%);
   border-radius: var(--radius);
   box-shadow: var(--shadow-lg);
-  overflow: hidden;
+  overflow: visible;
 }
 
 .app-header::after {
