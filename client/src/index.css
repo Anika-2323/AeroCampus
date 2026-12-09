@@ -1,41 +1,42 @@
-@import url('https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap');
 
 /* ==========================================================================
-   SDNB Vaishnav College for Women: Campus Operations
-   Theme: ink teal + chartreuse
+   SDNB Vaishnav College for Women: AeroCampus
+   Theme: Deep Navy (#1E355F) + Warm Gold (#FBCF84 / #DDB26A) + Ice (#ECFAFF)
    ========================================================================== */
 :root {
-  --brand-900: #0a2321;
-  --brand-700: #134441;
-  --brand-600: #1c5e5a;
-  --brand-100: #ddeceb;
-  --brand-50:  #f1f7f6;
-  --accent-500: #a8c820;
-  --accent-200: #e1ee9e;
-  --accent-50:  #f7fae3;
+  --brand-900: #11203b;
+  --brand-700: #1E355F;
+  --brand-600: #2b4980;
+  --brand-100: #dceeff;
+  --brand-50:  #ECFAFF;
 
-  --bg-main: #f4f6f5;
+  --accent-500: #FBCF84;
+  --accent-400: #f5be62;
+  --accent-200: #DDB26A;
+  --accent-50:  #fff8eb;
+
+  --bg-main: #f3f6fa;
   --bg-card: #ffffff;
-  --text-primary: #121f1e;
-  --text-muted: #566866;
-  --border-color: #dfe6e5;
-  --border-strong: #c6d1d0;
+  --text-primary: #10203a;
+  --text-muted: #53647d;
+  --border-color: #dde5ef;
+  --border-strong: #c2cfde;
 
   --success-bg: #e3f4ea; --success-fg: #176b3a;
   --warning-bg: #fdf1d0; --warning-fg: #8a5a00;
   --danger-bg:  #fde7e7; --danger-fg:  #b42318;
   --info-bg:    #e3eefb; --info-fg:    #1d5aa6;
 
-  --radius: 10px;
-  --radius-sm: 6px;
-  --shadow: 0 1px 3px rgba(10, 35, 33, 0.08), 0 1px 2px rgba(10, 35, 33, 0.05);
-  --shadow-lg: 0 12px 28px -10px rgba(10, 35, 33, 0.35);
-  --ring: 0 0 0 3px rgba(168, 200, 32, 0.5);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 4px 14px -2px rgba(30, 53, 95, 0.07), 0 1px 3px rgba(30, 53, 95, 0.05);
+  --shadow-lg: 0 16px 32px -10px rgba(17, 32, 59, 0.4);
+  --ring: 0 0 0 3px rgba(251, 207, 132, 0.65);
 
   --font-ui: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-display: 'Source Serif 4', Georgia, serif;
 
-  /* kept so older code using these names still works */
   --primary-color: var(--brand-700);
   --primary-hover: var(--brand-600);
   --secondary-color: var(--accent-500);
@@ -50,7 +51,8 @@ body {
   font-family: var(--font-ui);
   font-size: 0.9375rem;
   line-height: 1.55;
-  background: var(--bg-main);
+  background: radial-gradient(circle at top right, #e6f3fb 0%, var(--bg-main) 45%, #f7f3eb 100%);
+  min-height: 100vh;
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
 }
@@ -69,10 +71,10 @@ h1, h2, h3 {
 .app-container {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 28px 28px 56px;
+  padding: 28px 28px 60px;
 }
 
-/* Header */
+/* Header with subtle architectural glow & gold trim */
 .app-header {
   position: relative;
   display: flex;
@@ -80,10 +82,12 @@ h1, h2, h3 {
   align-items: center;
   flex-wrap: wrap;
   gap: 16px;
-  padding: 26px 34px;
+  padding: 28px 36px;
   margin-bottom: 24px;
   color: #fff;
-  background: linear-gradient(120deg, var(--brand-900), var(--brand-700));
+  background:
+    radial-gradient(circle at 88% 20%, rgba(251, 207, 132, 0.16) 0%, transparent 45%),
+    linear-gradient(125deg, var(--brand-900) 0%, var(--brand-700) 100%);
   border-radius: var(--radius);
   box-shadow: var(--shadow-lg);
   overflow: hidden;
@@ -93,58 +97,54 @@ h1, h2, h3 {
   content: '';
   position: absolute;
   left: 0; right: 0; bottom: 0;
-  height: 4px;
-  background: var(--accent-500);
+  height: 5px;
+  background: linear-gradient(90deg, var(--accent-200), var(--accent-500), var(--accent-200));
 }
 
 .app-title h1 {
   color: #fff;
-  font-size: 1.75rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: 1.85rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
 }
 
 .app-title p {
-  margin-top: 4px;
-  color: #cfe3e1;
+  margin-top: 5px;
+  color: #d6e4f7;
   font-size: 0.875rem;
-}
-
-.role-switcher-box {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 10px 8px 16px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  gap: 8px;
 }
 
-.role-switcher-box label {
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: #e3f0ee;
-  white-space: nowrap;
+/* Make the Sign In button inside the dark header pop in Warm Gold */
+.auth-header-action button {
+  background: var(--accent-500) !important;
+  color: var(--brand-900) !important;
+  font-weight: 700 !important;
+  padding: 9px 20px !important;
+  border-radius: var(--radius-sm) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+  transition: transform 0.15s ease, background-color 0.15s ease !important;
 }
 
-.role-switcher-box select {
-  width: auto;
-  min-width: 170px;
-  padding: 7px 32px 7px 14px;
-  border: none;
-  border-radius: 999px;
-  background-color: #fff;
-  color: var(--brand-700);
-  font-weight: 600;
-  font-size: 0.85rem;
+.auth-header-action button:hover {
+  background: var(--accent-400) !important;
+  transform: translateY(-1px);
 }
 
-/* Tabs: underline style */
+.auth-header-action span {
+  color: #eef5ff;
+}
+
+/* ==========================================================================
+   Navigation: Elevated Pill Bar
+   ========================================================================== */
 .tab-navigation {
   display: flex;
-  gap: 4px;
-  margin-bottom: 24px;
-  padding: 0 8px;
+  gap: 8px;
+  margin-bottom: 26px;
+  padding: 8px;
   overflow-x: auto;
   background: var(--bg-card);
   border: 1px solid var(--border-color);
@@ -154,36 +154,55 @@ h1, h2, h3 {
 
 .tab-btn {
   position: relative;
-  padding: 15px 18px;
+  padding: 10px 18px;
   border: none;
-  border-radius: 0;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-muted);
   font-size: 0.875rem;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
-  transition: color 0.15s ease;
+  transition: all 0.15s ease;
 }
 
-.tab-btn:hover { color: var(--brand-700); background: transparent; }
+.tab-btn:hover {
+  color: var(--brand-700);
+  background: var(--brand-50);
+}
 
-.tab-btn.active { color: var(--brand-700); background: transparent; }
+.tab-btn.active {
+  color: #fff;
+  background: var(--brand-700);
+  box-shadow: 0 3px 10px rgba(30, 53, 95, 0.25);
+}
 
 .tab-btn.active::after {
   content: '';
   position: absolute;
-  left: 12px; right: 12px; bottom: 0;
+  left: 14px; right: 14px; bottom: 0;
   height: 3px;
   border-radius: 3px 3px 0 0;
   background: var(--accent-500);
 }
 
-/* Module heading */
+/* Module heading with gold accent pill */
 section > h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   margin-bottom: 18px;
   font-size: 1.5rem;
-  font-weight: 600;
+  font-weight: 700;
+}
+
+section > h2::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 24px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--brand-700), var(--accent-200));
 }
 
 /* ==========================================================================
@@ -192,10 +211,10 @@ section > h2 {
 fieldset {
   min-width: 0;
   margin-bottom: 24px;
-  padding: 24px 28px 28px;
+  padding: 26px 30px 30px;
   background: var(--bg-card);
   border: 1px solid var(--border-color);
-  border-top: 3px solid var(--accent-500);
+  border-top: 4px solid var(--brand-700);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
 }
@@ -203,11 +222,11 @@ fieldset {
 legend {
   float: left;
   width: 100%;
-  margin-bottom: 18px;
+  margin-bottom: 20px;
   padding-bottom: 12px;
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 2px solid var(--accent-50);
   font-family: var(--font-display);
-  font-size: 1.15rem;
+  font-size: 1.18rem;
   font-weight: 600;
   color: var(--brand-700);
 }
@@ -220,14 +239,21 @@ legend + * { clear: both; }
 form {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 18px 20px;
+  gap: 18px 22px;
 }
 
 form > div { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 
-label { font-size: 0.8125rem; font-weight: 600; }
+label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--brand-700);
+  margin: 0;
+}
 
 input[type="text"],
+input[type="email"],
+input[type="password"],
 input[type="date"],
 input[type="time"],
 input[type="number"],
@@ -235,21 +261,21 @@ input[type="file"],
 select,
 textarea {
   width: 100%;
-  padding: 10px 13px;
+  padding: 10px 14px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
-  background: #fff;
+  background: #fbfdff;
   color: var(--text-primary);
   font-family: inherit;
   font-size: 0.9rem;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
 
 select {
   appearance: none;
   -webkit-appearance: none;
   padding-right: 34px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23566866' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%231E355F' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 13px center;
   cursor: pointer;
@@ -257,8 +283,9 @@ select {
 
 input:focus, select:focus, textarea:focus {
   outline: none;
+  background: #ffffff;
   border-color: var(--brand-700);
-  box-shadow: 0 0 0 3px rgba(19, 68, 65, 0.15);
+  box-shadow: 0 0 0 3px rgba(251, 207, 132, 0.45);
 }
 
 textarea { min-height: 90px; resize: vertical; }
@@ -275,10 +302,10 @@ input[type="file"]::file-selector-button {
   padding: 6px 12px;
   border: none;
   border-radius: var(--radius-sm);
-  background: var(--brand-100);
-  color: var(--brand-700);
+  background: var(--accent-500);
+  color: var(--brand-900);
   font-family: inherit;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -302,20 +329,20 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--brand-700); }
 .facilities-group label:hover { background: var(--brand-50); }
 
 .facilities-group label:has(input:checked) {
-  background: var(--brand-100);
-  border-color: var(--brand-700);
-  color: var(--brand-700);
-  font-weight: 600;
+  background: var(--accent-50);
+  border-color: var(--accent-200);
+  color: var(--brand-900);
+  font-weight: 700;
 }
 
 /* ==========================================================================
-   Buttons (:where keeps base specificity at 0 so classes like .tab-btn win)
+   Buttons
    ========================================================================== */
 :where(button) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 10px 18px;
+  padding: 10px 20px;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   background: var(--brand-700);
@@ -324,7 +351,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--brand-700); }
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition: all 0.15s ease;
 }
 
 :where(button):hover { background: var(--brand-600); }
@@ -333,7 +360,15 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--brand-700); }
 :where(button[type="submit"]) {
   grid-column: 1 / -1;
   justify-self: start;
-  padding: 11px 26px;
+  padding: 12px 28px;
+  background: linear-gradient(135deg, var(--brand-700), var(--brand-900));
+  border-bottom: 2px solid var(--accent-500);
+  box-shadow: 0 4px 12px rgba(30, 53, 95, 0.22);
+}
+
+:where(button[type="submit"]):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(30, 53, 95, 0.3);
 }
 
 /* Secondary buttons */
@@ -343,7 +378,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--brand-700); }
   color: var(--brand-700);
 }
 
-:where(button[type="button"]):hover { background: var(--brand-50); border-color: var(--brand-700); }
+:where(button[type="button"]):hover {
+  background: var(--brand-50);
+  border-color: var(--brand-700);
+}
 
 /* Compact buttons inside table cells */
 td button { padding: 6px 12px; font-size: 0.78rem; }
@@ -359,17 +397,19 @@ td button + button { margin-left: 6px; }
   background: #fff;
   border: 1px solid var(--border-color);
   border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
 
 table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.875rem; }
 
 thead th {
-  padding: 13px 16px;
-  background: var(--brand-50);
-  border-bottom: 2px solid var(--accent-200);
-  color: var(--brand-700);
+  padding: 14px 16px;
+  background: var(--brand-700);
+  border-bottom: 3px solid var(--accent-500);
+  color: #ffffff;
   font-size: 0.8rem;
   font-weight: 700;
+  letter-spacing: 0.02em;
   white-space: nowrap;
 }
 
@@ -385,10 +425,10 @@ tbody tr:hover { background: var(--accent-50); }
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 10px;
+  padding: 4px 11px;
   border-radius: 999px;
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 700;
   text-transform: capitalize;
   white-space: nowrap;
 }
@@ -412,8 +452,6 @@ tbody tr:hover { background: var(--accent-50); }
   .app-container { padding: 14px 14px 40px; }
   .app-header { padding: 20px 20px 24px; }
   .app-title h1 { font-size: 1.4rem; }
-  .role-switcher-box { width: 100%; border-radius: var(--radius); }
-  .role-switcher-box select { flex: 1; min-width: 0; }
   fieldset { padding: 18px 16px 22px; }
   form { grid-template-columns: 1fr; }
   button[type="submit"] { width: 100%; justify-self: stretch; }

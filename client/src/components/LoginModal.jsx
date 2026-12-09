@@ -136,7 +136,7 @@ export default function LoginModal() {
                       textAlign: 'left'
                     }}
                   >
-                    ⚡ {acc.label}
+                    → {acc.label}
                   </button>
                 ))}
               </div>
