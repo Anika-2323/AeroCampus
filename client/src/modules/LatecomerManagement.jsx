@@ -1,6 +1,6 @@
+import React, { useState, useEffect } from 'react';
 import AlertBanner from '../components/AlertBanner';
 import { DEPARTMENTS } from '../constants/campusData';
-import React, { useState, useEffect } from 'react';
 import { useRole } from '../context/RoleContext';
 import { API_BASE_URL } from '../constants/api';
 
@@ -8,13 +8,21 @@ const API_BASE = `${API_BASE_URL}/api/latecomer`;
 
 export default function LatecomerManagement() {
   const { currentRole } = useRole();
+  const todayStr = new Date().toISOString().split('T')[0];
+
+  // Default time clamped inside morning late-arrival window (08:30 - 11:30)
+  const getDefaultArrivalTime = () => {
+    const nowHHMM = new Date().toTimeString().slice(0, 5);
+    if (nowHHMM >= '08:30' && nowHHMM <= '11:30') return nowHHMM;
+    return '09:00';
+  };
 
   const [form, setForm] = useState({
     studentId: '',
     studentName: '',
     department: DEPARTMENTS[0],
-    date: new Date().toISOString().split('T')[0],
-    time: new Date().toTimeString().slice(0, 5),
+    date: todayStr,
+    time: getDefaultArrivalTime(),
     reason: '',
     idCardStatus: 'Retained'
   });
@@ -23,12 +31,11 @@ export default function LatecomerManagement() {
   const [offenders, setOffenders] = useState([]);
   const [filterDept, setFilterDept] = useState('ALL');
   const [filterDate, setFilterDate] = useState('');
-
   const [toast, setToast] = useState(null);
 
   const showToast = (message, type = 'success') => {
     setToast({ message, type });
-    setTimeout(() => setToast(null), 3500); // Fades automatically after 3.5s
+    setTimeout(() => setToast(null), 4000);
   };
 
   const fetchReports = async () => {
@@ -37,7 +44,7 @@ export default function LatecomerManagement() {
       if (filterDate) query += `&date=${filterDate}`;
       const res = await fetch(`${API_BASE}/report${query}`);
       const data = await res.json();
-      setReports(data);
+      setReports(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error('Error fetching reports:', err);
     }
@@ -47,7 +54,7 @@ export default function LatecomerManagement() {
     try {
       const res = await fetch(`${API_BASE}/repeated-offenders`);
       const data = await res.json();
-      setOffenders(data);
+      setOffenders(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error('Error fetching offenders:', err);
     }
@@ -62,8 +69,27 @@ export default function LatecomerManagement() {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
+  const validateLatecomerTiming = () => {
+    if (form.date < todayStr) {
+      return 'Past dates are not allowed for latecomer logging. Select today’s date.';
+    }
+    if (form.date > todayStr) {
+      return 'Future dates cannot be logged in advance for late arrivals.';
+    }
+    if (form.time < '08:30' || form.time > '11:30') {
+      return 'Late arrivals can only be recorded between 08:30 AM and 11:30 AM (morning session).';
+    }
+    return null;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const errMsg = validateLatecomerTiming();
+    if (errMsg) {
+      showToast(errMsg, 'error');
+      return;
+    }
+
     try {
       const res = await fetch(`${API_BASE}/record`, {
         method: 'POST',
@@ -76,8 +102,8 @@ export default function LatecomerManagement() {
           studentId: '',
           studentName: '',
           department: DEPARTMENTS[0],
-          date: new Date().toISOString().split('T')[0],
-          time: new Date().toTimeString().slice(0, 5),
+          date: todayStr,
+          time: getDefaultArrivalTime(),
           reason: '',
           idCardStatus: 'Retained'
         });
@@ -115,6 +141,7 @@ export default function LatecomerManagement() {
     <section>
       <h2>Module 1: Latecomer Management</h2>
       <p>Active Role: <strong>{currentRole}</strong></p>
+
       {toast && (
         <AlertBanner
           message={toast.message}
@@ -122,10 +149,11 @@ export default function LatecomerManagement() {
           onClose={() => setToast(null)}
         />
       )}
+
       {/* Security and Admins can log arrivals */}
       {(currentRole === 'Security Personnel' || currentRole === 'Campus Administrator') && (
         <fieldset>
-          <legend>Record Student Late Arrival</legend>
+          <legend>Record Student Late Arrival (08:30 AM – 11:30 AM)</legend>
           <form onSubmit={handleSubmit}>
             <div>
               <label>Student ID: </label>
@@ -134,6 +162,7 @@ export default function LatecomerManagement() {
                 name="studentId"
                 value={form.studentId}
                 onChange={handleChange}
+                placeholder="e.g. 23CS01"
                 required
               />
             </div>
@@ -159,22 +188,26 @@ export default function LatecomerManagement() {
             </div>
 
             <div>
-              <label>Date: </label>
+              <label>Date (Today Only): </label>
               <input
                 type="date"
                 name="date"
                 value={form.date}
+                min={todayStr}
+                max={todayStr}
                 onChange={handleChange}
                 required
               />
             </div>
 
             <div>
-              <label>Time: </label>
+              <label>Arrival Time (08:30 – 11:30): </label>
               <input
                 type="time"
                 name="time"
                 value={form.time}
+                min="08:30"
+                max="11:30"
                 onChange={handleChange}
                 required
               />
@@ -187,6 +220,7 @@ export default function LatecomerManagement() {
                 name="reason"
                 value={form.reason}
                 onChange={handleChange}
+                placeholder="e.g. Bus delay / Traffic"
               />
             </div>
 
