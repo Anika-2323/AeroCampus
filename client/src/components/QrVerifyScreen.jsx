@@ -30,7 +30,7 @@ export default function QrVerifyScreen({ passId }) {
         const res = await fetch(`${API_BASE}/${passId}`);
         const data = await res.json();
         if (res.ok) {
-          setPass(data);
+          setPass(data.pass || data.data || data);
         } else {
           setError(data.error || 'Gate pass not found.');
         }
@@ -77,7 +77,12 @@ export default function QrVerifyScreen({ passId }) {
       });
       const updated = await res.json();
       if (res.ok) {
-        setPass(updated);
+        const updatedPass = updated.pass || updated.data || updated;
+        setPass((prev) => ({
+          ...prev,
+          ...updatedPass,
+          status: updatedPass.status || 'Exited'
+        }));
       } else {
         setError(updated.error || 'Failed to record exit.');
       }
