@@ -96,5 +96,16 @@ router.patch('/security/return/:id', async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 });
-
+// Fetch single gate pass details for mobile QR scan verification
+router.get('/:id', async (req, res) => {
+  try {
+    const pass = await GatePass.findById(req.params.id);
+    if (!pass) {
+      return res.status(404).json({ error: 'Gate pass not found' });
+    }
+    res.json(pass);
+  } catch (err) {
+    res.status(500).json({ error: 'Invalid gate pass QR link' });
+  }
+});
 module.exports = router;

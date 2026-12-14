@@ -2,14 +2,21 @@ import React, { useState, useEffect } from 'react';
 import { useRole } from '../context/RoleContext';
 import { VENUES, DEPARTMENTS } from '../constants/campusData';
 import { API_BASE_URL } from '../constants/api';
+import AlertBanner from '../components/AlertBanner';
 
 const API_BASE = `${API_BASE_URL}/api/event`;
 
 export default function EventManagement() {
-  const { currentRole } = useRole();
+  const { currentRole,user } = useRole();
+  const todayStr = new Date().toISOString().split('T')[0];
 
   const [events, setEvents] = useState([]);
   const [filterStatus, setFilterStatus] = useState('ALL');
+  const [toast, setToast] = useState(null);
+  const showToast = (message, type = 'success') => {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 4000);
+  };
 
   // Event Scheduling Form State
   const [form, setForm] = useState({
@@ -57,31 +64,61 @@ export default function EventManagement() {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
+  const validateEventDateTime = () => {
+    const now = new Date();
+    if (form.date < todayStr) {
+      return 'Cannot schedule an event on a past date. Select today or an upcoming date.';
+    }
+    if (form.startTime < '08:00' || form.endTime > '20:00') {
+      return 'Campus events must be scheduled within college hours (08:00 AM – 08:00 PM). Midnight/off-hour events are blocked.';
+    }
+    if (form.endTime <= form.startTime) {
+      return 'End time must be after start time.';
+    }
+    if (form.date === todayStr) {
+      const currentHHMM = now.toTimeString().slice(0, 5);
+      if (form.startTime < currentHHMM) {
+        return `Start time (${form.startTime}) has already passed today.`;
+      }
+    }
+    return null;
+  };
+
   // Submit new event
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const errMsg = validateEventDateTime();
+    if (errMsg) {
+      showToast(errMsg, 'error');
+      return;
+    }
+
     try {
       const res = await fetch(`${API_BASE}/create`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form)
       });
+      const data = await res.json();
       if (res.ok) {
-        alert('Event scheduled successfully!');
+        showToast('✓ Event scheduled successfully!', 'success');
         setForm({
           title: '',
           department: DEPARTMENTS[0],
           coordinatorName: '',
           venue: VENUES[0],
-          date: new Date().toISOString().split('T')[0],
+          date: todayStr,
           startTime: '10:00',
           endTime: '13:00',
           maxParticipants: 100
         });
         fetchEvents();
+      } else {
+        showToast(data.error || 'Failed to schedule event', 'error');
       }
     } catch (err) {
       console.error('Error creating event:', err);
+      showToast('Server connection error.', 'error');
     }
   };
 
@@ -164,6 +201,13 @@ export default function EventManagement() {
   return (
     <section>
       <h2>Module 5: Event Management</h2>
+      {toast && (
+        <AlertBanner
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
 
       {/* Schedule Event Form */}
       {canCreate && (
@@ -217,25 +261,30 @@ export default function EventManagement() {
                 type="date"
                 name="date"
                 value={form.date}
+                min={todayStr}
                 onChange={handleChange}
                 required
               />
             </div>
 
             <div>
-              <label>Start Time: </label>
+              <label>Start Time (08:00 – 20:00): </label>
               <input
                 type="time"
                 name="startTime"
                 value={form.startTime}
+                min="08:00"
+                max="20:00"
                 onChange={handleChange}
                 required
               />
-              <label style={{ marginLeft: '1rem' }}>End Time: </label>
+              <label style={{ marginLeft: '1rem' }}>End Time (08:00 – 20:00): </label>
               <input
                 type="time"
                 name="endTime"
                 value={form.endTime}
+                min="08:00"
+                max="20:00"
                 onChange={handleChange}
                 required
               />

@@ -15,6 +15,12 @@ export default function NotificationBell({ onNavigate }) {
   });
 
   const fetchAlerts = useCallback(async () => {
+    // Check inside fetchAlerts so all hooks always run in the exact same order
+    if (!user) {
+      setNotifications([]);
+      return;
+    }
+
     try {
       const [gpRes, hbRes, cmpRes] = await Promise.all([
         fetch(`${API_BASE_URL}/api/gatepass/all`).catch(() => null),
@@ -51,7 +57,11 @@ export default function NotificationBell({ onNavigate }) {
             });
           }
           if (currentRole === 'Student' && status !== 'pending') {
-            if (!user?.idNumber || gp.studentId === user.idNumber) {
+            const matchesStudent =
+              (user.idNumber && gp.studentId?.toLowerCase() === user.idNumber.toLowerCase()) ||
+              (user.name && gp.studentName?.toLowerCase() === user.name.toLowerCase());
+
+            if (matchesStudent) {
               alerts.push({
                 id: `gp-stu-${gp._id}-${status}`,
                 title: `Gate Pass ${gp.status}`,
@@ -218,7 +228,7 @@ export default function NotificationBell({ onNavigate }) {
           <div style={{ maxHeight: '280px', overflowY: 'auto' }}>
             {notifications.length === 0 ? (
               <div style={{ padding: '20px', textAlign: 'center', fontSize: '12px', color: '#53647d' }}>
-                No pending action items for {currentRole}.
+                {user ? `No pending action items for ${currentRole}.` : 'Sign in to view your role alerts.'}
               </div>
             ) : (
               notifications.map((item) => {

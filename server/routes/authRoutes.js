@@ -115,4 +115,14 @@ router.get('/me', verifyToken, async (req, res) => {
   }
 });
 
+// Get registered users for hierarchical directory view
+router.get('/users', async (req, res) => {
+  try {
+    const users = await User.find({}, '-password').sort({ createdAt: -1 });
+    res.json(users);
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to fetch registered users' });
+  }
+});
+
 module.exports = router;

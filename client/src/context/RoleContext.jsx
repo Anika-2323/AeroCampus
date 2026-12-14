@@ -30,8 +30,7 @@ export function RoleProvider({ children }) {
     localStorage.removeItem('aerocampus_token');
   };
 
-  // Defaults to Student if not signed in; otherwise uses the logged-in user's role
-  const currentRole = user ? user.role : 'Student';
+  const currentRole = user?.role || 'Guest';
 
   return (
     <RoleContext.Provider

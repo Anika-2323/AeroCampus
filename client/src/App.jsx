@@ -10,9 +10,11 @@ import ComplaintManagement from './modules/ComplaintManagement';
 import LoginModal from './components/LoginModal';
 import MemberOnboarding from './modules/MemberOnboarding';
 import NotificationBell from './components/NotificationBell';
+import AlertBanner from './components/AlertBanner';
+import QrVerifyScreen from './components/QrVerifyScreen';
 
-// Strict Role-Based Module Permissions
 const ROLE_PERMISSIONS = {
+  'Guest': ['classroom', 'hallbooking', 'gatepass', 'event', 'complaint'],
   'Super Admin': ['onboarding', 'latecomer', 'classroom', 'hallbooking', 'gatepass', 'event', 'complaint'],
   'Campus Administrator': ['onboarding', 'latecomer', 'classroom', 'hallbooking', 'gatepass', 'event', 'complaint'],
   'HOD': ['onboarding', 'latecomer', 'classroom', 'hallbooking', 'gatepass', 'event', 'complaint'],
@@ -34,48 +36,89 @@ const MODULE_REGISTRY = [
 ];
 
 function AppContent() {
-  const { currentRole } = useRole();
+  const { currentRole, isAuthenticated } = useRole();
 
-  // Determine allowed modules for the active role
-  const allowedKeys = ROLE_PERMISSIONS[currentRole] || [];
+  const allowedKeys = ROLE_PERMISSIONS[currentRole] || ROLE_PERMISSIONS['Guest'];
   const visibleTabs = MODULE_REGISTRY.filter((mod) => allowedKeys.includes(mod.id));
 
-  // Initialize activeTab with the role's first allowed module
-  const [activeTab, setActiveTab] = useState(visibleTabs[0]?.id || 'gatepass');
+  const [activeTab, setActiveTab] = useState(visibleTabs[0]?.id || 'classroom');
+  const [authWarning, setAuthWarning] = useState('');
 
-  // Auto-switch to first permitted tab when role changes
   useEffect(() => {
-    if (!allowedKeys.includes(activeTab)) {
-      if (visibleTabs.length > 0) {
-        setActiveTab(visibleTabs[0].id);
-      }
+    if (isAuthenticated) {
+      setAuthWarning('');
     }
-  }, [currentRole, allowedKeys, activeTab, visibleTabs]);
+  }, [isAuthenticated]);
 
-  // Find component to render
-  const CurrentModuleComponent = MODULE_REGISTRY.find((mod) => mod.id === activeTab)?.component;
+  // Only run when currentRole actually changes
+  useEffect(() => {
+    const keys = ROLE_PERMISSIONS[currentRole] || ROLE_PERMISSIONS['Guest'];
+    setActiveTab((prevTab) => (keys.includes(prevTab) ? prevTab : keys[0] || 'classroom'));
+  }, [currentRole]);
+
+  const handleGuestActionGuard = (e) => {
+    if (isAuthenticated) return;
+
+    const tag = e.target.tagName.toLowerCase();
+    const isActionButton = tag === 'button' || e.target.closest('button');
+
+    if (isActionButton) {
+      e.preventDefault();
+      e.stopPropagation();
+      setAuthWarning('🔒 View-Only Mode: Please click "Sign In" in the top-right header before performing this action.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  // Always resolve a valid component immediately even on the very first frame of a role switch
+  const resolvedTabId = allowedKeys.includes(activeTab) ? activeTab : visibleTabs[0]?.id;
+  const CurrentModuleComponent =
+    MODULE_REGISTRY.find((mod) => mod.id === resolvedTabId)?.component || ClassroomManagement;
 
   return (
     <div className="app-container">
-      {/* Institutional Header with Secure Authentication Modal */}
       <header className="app-header">
         <div className="app-title">
           <h1>AeroCampus</h1>
           <p>Single Campus Operations Management System · SDNB Vaishnav College</p>
         </div>
         <div className="auth-header-action" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-       <NotificationBell onNavigate={(tabId) => setActiveTab(tabId)} />
-       <LoginModal />
-     </div>
+          <NotificationBell onNavigate={(tabId) => setActiveTab(tabId)} />
+          <LoginModal />
+        </div>
       </header>
 
-      {/* Role-Filtered Navigation */}
+      {!isAuthenticated && (
+        <div
+          style={{
+            background: '#fff9ed',
+            border: '1px solid #FBCF84',
+            borderLeft: '5px solid #1E355F',
+            color: '#1E355F',
+            padding: '12px 18px',
+            borderRadius: '8px',
+            marginBottom: '16px',
+            fontSize: '13.5px'
+          }}
+        >
+          🔒 <strong>Guest View-Only Mode:</strong> You can browse real-time campus directories and schedules. Please <strong>Sign In</strong> to submit requests, register for events, or approve records.
+        </div>
+      )}
+
+      {authWarning && (
+        <AlertBanner
+          message={authWarning}
+          type="error"
+          onClose={() => setAuthWarning('')}
+        />
+      )}
+
       <nav className="tab-navigation">
         {visibleTabs.map((mod) => (
           <button
             key={mod.id}
             type="button"
-            className={`tab-btn ${activeTab === mod.id ? 'active' : ''}`}
+            className={`tab-btn ${resolvedTabId === mod.id ? 'active' : ''}`}
             onClick={() => setActiveTab(mod.id)}
           >
             {mod.label}
@@ -83,21 +126,19 @@ function AppContent() {
         ))}
       </nav>
 
-      {/* Active Tab View */}
-      <main>
-        {CurrentModuleComponent ? (
-          <CurrentModuleComponent />
-        ) : (
-          <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-            <p>Access Restricted: No permissions configured for this view.</p>
-          </div>
-        )}
+      <main onClickCapture={handleGuestActionGuard} onSubmitCapture={handleGuestActionGuard}>
+        <CurrentModuleComponent key={`${currentRole}-${resolvedTabId}`} />
       </main>
     </div>
   );
 }
 
 export default function App() {
+  const verifyPassId = new URLSearchParams(window.location.search).get('verifyPass');
+  if (verifyPassId) {
+    return <QrVerifyScreen passId={verifyPassId} />;
+  }
+
   return (
     <RoleProvider>
       <AppContent />

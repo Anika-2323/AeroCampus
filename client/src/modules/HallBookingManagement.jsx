@@ -13,7 +13,27 @@ export default function HallBookingManagement() {
   const [bookings, setBookings] = useState([]);
   const [filterStatus, setFilterStatus] = useState('ALL');
   const [filterVenue, setFilterVenue] = useState('ALL');
+  const todayStr = new Date().toISOString().split('T')[0];
 
+  const validateBookingDateTime = () => {
+    const now = new Date();
+    if (form.bookingDate < todayStr) {
+      return 'Cannot book a hall for a past date. Choose today or a future date.';
+    }
+    if (form.startTime < '08:00' || form.endTime > '20:00') {
+      return 'Hall bookings are restricted to campus hours (08:00 AM – 08:00 PM). Midnight bookings are not allowed.';
+    }
+    if (form.endTime <= form.startTime) {
+      return 'End time must be after start time.';
+    }
+    if (form.bookingDate === todayStr) {
+      const currentHHMM = now.toTimeString().slice(0, 5);
+      if (form.startTime < currentHHMM) {
+        return `Start time (${form.startTime}) has already passed today.`;
+      }
+    }
+    return null;
+  };
   const [form, setForm] = useState({
     hallName: VENUES[0],
     requestedBy: '',
@@ -57,9 +77,14 @@ export default function HallBookingManagement() {
       };
     });
   };
-
+  
   // Check availability
   const checkAvailability = async () => {
+    const errMsg = validateBookingDateTime();
+    if (errMsg) {
+      setAvailabilityMessage({ available: false, message: errMsg });
+      return;
+    }
     try {
       const res = await fetch(`${API_BASE}/check-availability`, {
         method: 'POST',
@@ -81,6 +106,11 @@ export default function HallBookingManagement() {
   // Submit booking request
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const errMsg = validateBookingDateTime();
+    if (errMsg) {
+      alert(errMsg);
+      return;
+    }
     try {
       const res = await fetch(`${API_BASE}/request`, {
         method: 'POST',
@@ -198,25 +228,30 @@ export default function HallBookingManagement() {
                 type="date"
                 name="bookingDate"
                 value={form.bookingDate}
+                min={todayStr}
                 onChange={handleChange}
                 required
               />
             </div>
 
             <div>
-              <label>Start Time: </label>
+              <label>Start Time (08:00 – 20:00): </label>
               <input
                 type="time"
                 name="startTime"
                 value={form.startTime}
+                min="08:00"
+                max="20:00"
                 onChange={handleChange}
                 required
               />
-              <label style={{ marginLeft: '1rem' }}>End Time: </label>
+              <label style={{ marginLeft: '1rem' }}>End Time (08:00 – 20:00): </label>
               <input
                 type="time"
                 name="endTime"
                 value={form.endTime}
+                min="08:00"
+                max="20:00"
                 onChange={handleChange}
                 required
               />

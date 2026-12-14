@@ -1,10 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useRole } from '../context/RoleContext';
 import { DEPARTMENTS } from '../constants/campusData';
 import { API_BASE_URL } from '../constants/api';
 import AlertBanner from '../components/AlertBanner';
 
-// Hierarchical permission rules matching backend authRoutes.js
 const HIERARCHY_OPTIONS = {
   'Super Admin': ['Campus Administrator', 'HOD'],
   'Campus Administrator': ['HOD', 'Security Personnel', 'Maintenance Staff', 'Event Coordinator'],
@@ -26,6 +25,7 @@ export default function MemberOnboarding() {
     idNumber: ''
   });
 
+  const [registeredUsers, setRegisteredUsers] = useState([]);
   const [toast, setToast] = useState(null);
 
   const showToast = (message, type = 'success') => {
@@ -33,7 +33,32 @@ export default function MemberOnboarding() {
     setTimeout(() => setToast(null), 3500);
   };
 
-  // If user role has no provisioning rights, hide form
+  const fetchRegisteredUsers = useCallback(async () => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/auth/users`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {}
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setRegisteredUsers(Array.isArray(data) ? data : []);
+      }
+    } catch (err) {
+      console.error('Error fetching registered users:', err);
+    }
+  }, [token]);
+
+  useEffect(() => {
+    fetchRegisteredUsers();
+  }, [fetchRegisteredUsers, currentRole]);
+
+  useEffect(() => {
+    setForm((prev) => ({
+      ...prev,
+      roleToAssign: allowedRoles[0] || '',
+      department: user?.department || prev.department
+    }));
+  }, [currentRole, user]);
+
   if (allowedRoles.length === 0) {
     return (
       <section>
@@ -59,7 +84,6 @@ export default function MemberOnboarding() {
         body: JSON.stringify({
           ...form,
           roleToAssign: form.roleToAssign || allowedRoles[0],
-          // If HOD, enforce department to match HOD department
           department: currentRole === 'HOD' ? user.department : form.department
         })
       });
@@ -75,13 +99,23 @@ export default function MemberOnboarding() {
           department: user?.department || DEPARTMENTS[0],
           idNumber: ''
         });
+        fetchRegisteredUsers();
       } else {
         showToast(data.error || 'Failed to onboard member', 'error');
       }
-    } catch (err) {
+    } catch {
       showToast('Network error while connecting to server', 'error');
     }
   };
+
+  // Filter registered users to show those under the current role's hierarchy
+  const subordinateUsers = registeredUsers.filter((member) => {
+    if (!allowedRoles.includes(member.role)) return false;
+    if ((currentRole === 'HOD' || currentRole === 'Faculty / Staff') && user?.department) {
+      return member.department === user.department;
+    }
+    return true;
+  });
 
   return (
     <section>
@@ -186,6 +220,45 @@ export default function MemberOnboarding() {
           <br />
           <button type="submit">Provision Account</button>
         </form>
+      </fieldset>
+
+      <hr />
+
+      {/* Hierarchical Directory of Registered Users Below Current Role */}
+      <fieldset>
+        <legend>
+          Registered Users Under {currentRole} ({allowedRoles.join(' / ')})
+        </legend>
+        <table border="1" cellPadding="5" style={{ width: '100%', textAlign: 'left' }}>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Role</th>
+              <th>Department</th>
+              <th>ID / Roll No</th>
+              <th>Campus Email</th>
+            </tr>
+          </thead>
+          <tbody>
+            {subordinateUsers.length === 0 ? (
+              <tr>
+                <td colSpan="5">
+                  No registered {allowedRoles.join(' or ')} accounts found yet.
+                </td>
+              </tr>
+            ) : (
+              subordinateUsers.map((member) => (
+                <tr key={member._id}>
+                  <td><strong>{member.name}</strong></td>
+                  <td>{member.role}</td>
+                  <td>{member.department || 'Campus-Wide'}</td>
+                  <td>{member.idNumber || '—'}</td>
+                  <td>{member.email}</td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
       </fieldset>
     </section>
   );

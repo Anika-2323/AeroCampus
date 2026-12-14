@@ -29,9 +29,9 @@ const GatePassSchema = new mongoose.Schema({
     required: true
   },
   expectedInTime: {
-    type: String, // HH:MM
-    required: true
-  },
+  type: String,
+  default: 'Exit-Only'
+},
   gate: {
     type: String,
     default: 'Gate 4'
